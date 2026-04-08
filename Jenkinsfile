@@ -5,8 +5,8 @@ pipeline {
 
         stage('Checkout from GitHub') {
             steps {
-                git branch: 'master',
-                    url: 'https://github.com/Aravind-Mamidala/my-k8s-application.git'
+                git branch: 'main',
+                    url: 'https://github.com/Aravind-Mamidala/node-docker-app-kubernetes.git'
             }
         }
 
