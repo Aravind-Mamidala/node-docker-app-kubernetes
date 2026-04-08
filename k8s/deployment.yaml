@@ -15,6 +15,6 @@ spec:
       containers:
       - name: my-k8s-app
         image: bunny1007/my-k8s-app:latest   # ✅ FIXED
-        imagePullPolicy: Always
+        imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000   # ⚠️ CHANGE if needed
