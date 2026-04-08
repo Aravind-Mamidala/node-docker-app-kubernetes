@@ -36,14 +36,6 @@ pipeline {
             }
         }
 
-         stage('Deploy to Kubernetes') {
-            steps {
-                sh '''
-                # Load latest image into Minikube
-                minikube image load sanjayamaravadi/my-k8s-application:latest
-                '''
-            }
-        }
 
 
         stage('Start Minikube') {
@@ -63,6 +55,15 @@ pipeline {
             }
         }
 
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                # Load latest image into Minikube
+                minikube image load bunny1007/my-k8s-application:latest
+                '''
+            }
+        }
+
         stage('Verify Kubernetes Access') {
             steps {
                 sh '''
@@ -72,11 +73,11 @@ pipeline {
             }
         }
 
-        stage('Deploy to Kubernetes') {
+        stage('Update Kubernetes') {
             steps {
                 sh '''
                 # Update deployment image
-                sed -i "s|image:.*|image: bunny1007/my-k8s-node-app:${BUILD_NUMBER}|g" k8s/deployment.yaml
+                sed -i "s|image:.*|image: bunny1007/my-k8s-application:latest|g" k8s/deployment.yaml
                 '''
             }
         }
@@ -87,7 +88,7 @@ pipeline {
                 sh '''
                 kubectl apply -f k8s/deployment.yaml
                 kubectl apply -f k8s/service.yaml
-
+                kubectl rollout status deployment/my-k8s-app-deployment
                 echo "Resources applied successfully"
                 '''
             }
