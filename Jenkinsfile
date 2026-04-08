@@ -5,8 +5,8 @@ pipeline {
 
         stage('Checkout from GitHub') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/Aravind-Mamidala/node-docker-app.git'
+                git branch: 'master',
+                    url: 'https://github.com/Aravind-Mamidala/my-k8s-application.git'
             }
         }
 
@@ -18,26 +18,41 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh """
-                docker build -t node-docker-app:${BUILD_NUMBER} .
-                """
+                sh '''
+                docker build -t my-k8s-application:${BUILD_NUMBER} .
+                docker tag my-k8s-application:${BUILD_NUMBER} bunny1007/my-k8s-application:latest
+                '''
             }
         }
 
-        stage('Stop & Remove Old Container') {
+        stage('Push Docker Image') {
             steps {
-                sh """
-                docker stop node-app || true
-                docker rm node-app || true
-                """
+                sh 'docker push bunny1007/my-k8s-application:latest'
             }
         }
 
-        stage('Run Docker Container') {
+        stage('Start Minikube if not running') {
             steps {
-                sh """
-                docker run -d -p 3000:8080 --name node-app node-docker-app:${BUILD_NUMBER}
-                """
+                sh '''
+                if ! minikube status | grep -q "apiserver: Running"; then
+                    echo "Minikube is not running. Starting now..."
+                    minikube start --driver=docker --memory=2048 --cpus=2
+                fi
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                # Load latest image into Minikube
+                minikube image load bunny1007/my-k8s-application:latest
+
+                # Apply manifests
+                minikube kubectl -- apply -f k8s/deployment.yaml
+                minikube kubectl -- apply -f k8s/service.yaml
+                minikube service my-k8s-application
+                '''
             }
         }
     }
